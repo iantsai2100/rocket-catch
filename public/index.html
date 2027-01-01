@@ -133,14 +133,45 @@ option{color:#21172b}
       <label>引擎<select id="fe"><option value="auto">依模式隨機</option><option value="always">必定異常</option><option value="off">不會異常</option></select></label>
       <label>時段<select id="ft"><option value="dawn">清晨</option><option value="noon">正午</option><option value="dusk">黃昏</option><option value="night">夜間</option></select></label>
     </div>
-    <div class="row"><button class="main" id="go">開始回收</button><button class="sub" id="voice">聲控：關</button></div>
+    <div class="row"><button class="main" id="go">開始回收</button><button class="sub" id="voice">聲控：關</button><button class="sub" id="help">說明</button></div>
     <div id="vbar" hidden><i></i><u></u></div>
     <p id="vmsg" hidden></p>
     <p id="err" hidden></p>
   </div>
 </div>
 <div id="end" class="over" hidden><div class="sheet"><span class="big" id="score"></span><h2 id="ttl"></h2><p id="why"></p><div id="bars"></div><div class="row"><button class="main" id="again">再試一次</button><button class="sub" id="cpb">從點火重試</button><button class="sub" id="next">下一關</button><button class="sub" id="home">選單</button></div></div></div>
-<div id="stop" class="over" hidden><div class="sheet"><h2 style="margin:0">暫停中</h2><div class="row"><button class="main" id="resume">繼續</button><button class="sub" id="quit">回選單</button></div></div></div>
+<div id="stop" class="over" hidden><div class="sheet"><h2 style="margin:0">暫停中</h2><div class="row"><button class="main" id="resume">繼續</button><button class="sub" id="help2">說明</button><button class="sub" id="quit">回選單</button></div></div></div>
+<style>
+#guide{z-index:5;background:#21172b;align-items:center;justify-content:flex-start}
+#guide>div{width:100%;max-width:560px;margin-block:auto}
+#guide header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#guide h2{margin:0;font-size:32px;font-weight:900;line-height:1.15}#guide h3{margin:16px 0 4px;font-size:17px;font-weight:900;color:#ffb59f}
+#guide p{margin:6px 0 0}#guide header button{flex:none;min-width:84px;min-height:44px;background:#ffffff24;font-weight:700;font-size:15px}
+#guide dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px;align-items:center}#guide dt{display:flex;gap:4px}#guide dd{margin:0;line-height:1.4}
+kbd{font:700 14px/1 var(--num);background:#fff;color:var(--ink);min-width:26px;padding:7px 7px;text-align:center;border-bottom:3px solid #b9aebd;white-space:nowrap}
+#gmap{display:flex;gap:16px;align-items:center}#gmap svg{width:112px;height:112px;flex:none}
+#gok{width:100%;margin-top:18px;min-height:54px;background:var(--hot);font-weight:900;font-size:20px;position:sticky;bottom:calc(-16px - var(--b))}
+#gphone{display:none}@media(pointer:coarse){#gphone{display:block}#gpc{display:none}}@media(min-width:760px){#guide>div{max-width:900px}#gcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px}}@media(max-height:480px){#guide h3{margin-top:8px}#guide h2{font-size:24px}#gmap svg{width:84px;height:84px}#guide p,#guide dd{font-size:14px}#gok{margin-top:10px;min-height:46px}}
+</style>
+<div id="guide" class="over" hidden><div>
+  <header><h2>操作說明</h2><button id="lang2">English</button></header>
+  <p>把火箭送進塔架的兩支夾臂中間，在對的時機夾住它。</p>
+  <div id="gcols"><div id="gways">
+  <section id="gpc"><h3>電腦</h3><dl>
+    <dt><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>噴氣，調整火箭方位</dd>
+    <dt><kbd>空白鍵</kbd></dt><dd>點火、合攏夾臂，也可以用滑鼠點按鈕</dd>
+    <dt><kbd>聲控</kbd></dt><dd>大喊一聲就能著陸點火和夾取，先在選單開啟</dd>
+    <dt><kbd>Shift</kbd><kbd>C</kbd><kbd>P</kbd></dt><dd>減速、換視角、暫停</dd></dl></section>
+  <section id="gphone"><h3>手機</h3><p>左下方向鍵調整方位，右下按鈕點火、夾取和減速。</p></section>
+  <p id="gpad" hidden>也可以用遊戲手把：左搖桿調整方位，A 點火和夾取，B 減速，Y 換視角，Start 暫停。</p>
+  </div>
+  <div><h3>右上角定位圖</h3>
+  <div id="gmap"><svg viewBox="-56 -56 112 112" aria-hidden="true"><circle r="54" fill="#000" fill-opacity=".35" stroke="#fff" stroke-width="2"/><circle r="26" fill="none" stroke="#fff" stroke-opacity=".3"/><rect x="-11" y="-50" width="22" height="16" fill="#b9aebd"/><path d="M-10-30-32 24M10-30 32 24" stroke="#ff5a36" stroke-width="5"/><path d="M26 34 10 12" stroke="#fff" stroke-width="2.5"/><circle cx="26" cy="34" r="7" fill="#fff"/><circle r="8" fill="none" stroke="#5fe3b0" stroke-width="2.5" stroke-dasharray="4 3"/></svg>
+  <p>從正上方往下看。圓點是火箭，橘線是夾臂，灰塊是塔架。把圓點推到中間，變綠就是對準了。</p></div>
+  <h3>按下的時機</h3><p>右側刻度進入綠色區時，按一下點火或夾。返航點火那段要按住，看到「放開」再放手。</p>
+  </div></div>
+  <button id="gok">知道了</button>
+</div></div>
 
 <script src="three.min.js"></script>
 <script src="world.js"></script>

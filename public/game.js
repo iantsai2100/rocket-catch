@@ -2,6 +2,10 @@
 const $=i=>document.getElementById(i);
 // ---------- 語言 ----------
 const EN_={
+'說明':'Help','操作說明':'How to play','把火箭送進塔架的兩支夾臂中間，在對的時機夾住它。':'Steer the rocket between the two tower arms and catch it at the right moment.','電腦':'Computer','手機':'Phone','空白鍵':'Space','聲控':'Voice',
+'噴氣，調整火箭方位':'Fire the thrusters to move the rocket','點火、合攏夾臂，也可以用滑鼠點按鈕':'Burn and close the arms, or click the buttons','大喊一聲就能著陸點火和夾取，先在選單開啟':'Shout for the landing burn and the catch. Turn it on in the menu first','減速、換視角、暫停':'Slow down, change view, pause','左下方向鍵調整方位，右下按鈕點火、夾取和減速。':'Use the pad at the lower left to steer. The buttons at the lower right burn, catch and slow down.',
+'右上角定位圖':'The map at the top right','從正上方往下看。圓點是火箭，橘線是夾臂，灰塊是塔架。把圓點推到中間，變綠就是對準了。':'This is the view from straight above. The dot is the rocket, the orange lines are the arms and the gray block is the tower. Move the dot to the center. Green means you are lined up.','按下的時機':'When to press','右側刻度進入綠色區時，按一下點火或夾。返航點火那段要按住，看到「放開」再放手。':'Press Burn or Catch once when the gauge on the right enters the green zone. For the boostback burn, hold the button until you see "Let go!"','知道了':'Got it','也可以用遊戲手把：左搖桿調整方位，A 點火和夾取，B 減速，Y 換視角，Start 暫停。':'A gamepad works too: left stick to steer, A to burn and catch, B to slow down, Y for the view, Start to pause.',
+'已連接遊戲手把':'Gamepad connected',
 '筷子夾火箭':'Chopstick Catch','把返航的火箭帶回塔架，頂著風夾住它。':'Fly the returning rocket home and catch it in the wind.',
 '助推器':'Booster','飛船':'Ship','街機':'Arcade','真實':'Real','完整返航':'Full flight','只練夾取':'Catch only',
 '橫著落下，點火翻正後夾住。':'Falls belly first, flips upright, then gets caught. ','從太空返航，直立降落夾住。':'Flies back from space and lands upright into the arms. ','慣性重，偶有引擎熄火。':'Heavy inertia, rare engine failures.','反應快，適合上手。':'Quick response, good for learning.',
@@ -35,7 +39,7 @@ const MISSIONS=[
  {n:'夜霧',d:'能見度低，靠定位圖',time:'night',wx:'fog',wind:12,from:200,gust:.45,assist:.28,off:[70,64]},
  {n:'雷雨強風',d:'強風亂流，推進劑很緊',time:'noon',wx:'storm',wind:22,from:285,gust:.8,assist:.22,off:[-84,58]}];
 const free=save.get('free',{wind:12,from:270,gust:40,wx:'clear',time:'dawn'});free.eng??='auto';
-const statics=[];{const it=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=it.nextNode();)if(/[一-龥]/.test(n.nodeValue)&&!/SCRIPT|STYLE/.test(n.parentNode.tagName)&&n.parentNode.id!=='lang')statics.push([n,n.nodeValue.trim()]);document.querySelectorAll('[aria-label]').forEach(e=>statics.push([e,e.getAttribute('aria-label')]))}
+const statics=[];{const it=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=it.nextNode();)if(/[一-龥]/.test(n.nodeValue)&&!/SCRIPT|STYLE/.test(n.parentNode.tagName)&&!/^lang/.test(n.parentNode.id))statics.push([n,n.nodeValue.trim()]);document.querySelectorAll('[aria-label]').forEach(e=>statics.push([e,e.getAttribute('aria-label')]))}
 const opt=save.get('opt',{real:0,full:1}),STEPS={boost:'返航點火',glide:'格柵翼滑翔',fall:'著陸點火',catch:'夾取'},SSTEPS={entry:'再入大氣層',glide:'腹部滑降',fall:'翻轉點火',catch:'夾取'},HI=9000,V0=300,VS=95;opt.ship??=0;const steps=()=>g.ship?SSTEPS:STEPS;
 // 下降曲線：飛船依影片估計；助推器依轉播儀表（三具引擎約 4.5 m/s²，最後十餘公尺緩降）
 const prof=h=>{h=Math.max(0,h);return g.ship?Math.sqrt(2.2+4.3*h):h<=12?1.2+.3*h:Math.sqrt(23+9.4*(h-12))},VH=()=>prof(540)**2,ARMT=()=>g.real?4:1.2;
@@ -46,7 +50,7 @@ let sel=clamp(save.get('sel',0),0,5),best=save.get('best',{});
 const DIR=['北','東北','東','東南','南','西南','西','西北'],dirName=d=>DIR[Math.round(d/45)%8]+'風';
 
 lang=opt.lang??((navigator.languages||[navigator.language||'zh']).some(l=>/^zh/i.test(l))?'zh':'en');
-function applyLang(){document.documentElement.lang=lang==='en'?'en':'zh-Hant';document.title=t('筷子夾火箭');for(const[n,k]of statics)n.nodeType===3?n.nodeValue=t(k):n.setAttribute('aria-label',t(k));$('lang').textContent=lang==='en'?'中文':'English';document.body.classList.toggle('en',lang==='en')}
+function applyLang(){document.documentElement.lang=lang==='en'?'en':'zh-Hant';document.title=t('筷子夾火箭');for(const[n,k]of statics)n.nodeType===3?n.nodeValue=t(k):n.setAttribute('aria-label',t(k));$('lang').textContent=$('lang2').textContent=lang==='en'?'中文':'English';document.body.classList.toggle('en',lang==='en')}
 applyLang();
 let W;
 try{if(!window.THREE)throw 0;W=makeWorld($('view'))}catch(e){console.error(e);$('err').hidden=false;$('err').textContent=t('3D 畫面無法啟動。請重新整理，或換一個支援 WebGL 的瀏覽器。');$('go').disabled=true}
@@ -107,13 +111,13 @@ function enterGlide(){if(g.ship){const e=Math.hypot(g.imp.x,g.imp.z);Object.assi
 function enterFall(x,z){if(g.ship){Object.assign(g,{stage:'fall',space:false,hi:0,heat:0,rush:70,thr:0,lit:3,aim:true,white:0,flip:Math.PI/2,roll:Math.PI/2,ft:0,ign:null,pos:{x,y:1300,z},vel:{x:0,y:-VS,z:0},tilt:{x:0,z:0},tw:{x:0,z:0},lw:null});g.cp={x,z,fuel:g.fuel,aErr:g.aErr};$('flash').style.opacity=1;setGauge(300,1300,665,835,t('點火區'));rr=Math.max(130,Math.hypot(x,z)*1.4);W.camera(0,g,true);say('進入綠色區時點火翻正',1.8);return}
   Object.assign(g,{stage:'fall',space:false,hi:0,heat:0,rush:90,ring:true,thr:0,aim:true,white:0,pos:{x,y:2700,z},vel:{x:0,y:-V0,z:0},tilt:{x:0,z:0},tw:{x:0,z:0},lw:null});g.cp={x,z,fuel:g.fuel,aErr:g.aErr};$('flash').style.opacity=1;setGauge(1100,2700,1590,2000,t('點火區'));rr=Math.max(130,Math.hypot(x,z)*1.4);W.camera(0,g,true);say('進入綠色區時點火',1.8)}
 function enterCatch(){if(!g.ship&&g.stage==='fall'){W.flareOff(g);burst(1100,90,1.1,.6)}Object.assign(g,{stage:'catch',rush:0,ring:false,aim:true});{const z=g.ship?(g.real?[24,58]:[4,34]):g.real?[12,54]:[3,32];setGauge(-10,100,z[0],z[1],t('夾取區'))}g.lit=3}
-function ignite(){if(g.stage!=='fall'||g.ign!=null||g.out)return;const y=g.pos.y-640;g.ign=g.ship?clamp(36+(750-g.pos.y)/9,12,70):y>0?(V0*V0-VH())/(2*y):99;burst(700,90,1.4,.8);W.hit(.35);W.ignite(g.vel.y);say(g.ign<27?'點火偏早，多耗推進劑':g.ign>46?'點火偏晚！':'點火時機很好',1.3);if(g.fault?.at===9999)engineFail()}
+function ignite(){if(g.stage!=='fall'||g.ign!=null||g.out)return;const y=g.pos.y-640;g.ign=g.ship?clamp(36+(750-g.pos.y)/9,12,70):y>0?(V0*V0-VH())/(2*y):99;burst(700,90,1.4,.8);rumble(420,.5);W.hit(.35);W.ignite(g.vel.y);say(g.ign<27?'點火偏早，多耗推進劑':g.ign>46?'點火偏晚！':'點火時機很好',1.3);if(g.fault?.at===9999)engineFail()}
 function engineFail(){const f=g.fault;g.fault=null;g.dead={x:f.x,z:f.z};g.hadFail=true;for(const k of['x','z'])g.tw[k]+=f[k]*.16;{const[fx,fz]=toScreen(f.x,f.z);say(t(g.ship?'引擎異常！{0}側引擎熄火，往{1}推':'引擎異常！{0}半圈熄火，往{1}推',t(fx<0?'左':fx>0?'右':fz<0?'後':'前'),t(fx<0?'右':fx>0?'左':fz<0?'下':'上')),3.2)}burst(1800,60,1.2,.9);W.hit(.6);tone(880,.18,.15,'square');tone(880,.18,.15,'square',.3);W.puffAt(g.pos.x,g.pos.y-LEN,g.pos.z)}
 function divert(title,why){lose(title,why);g.mode='lost';g.div=true;g.t=0;g.thr=0;$('hud').hidden=true;g.white=0;endSoon(false,1300)}
 function menu(){endId++;g.mode='menu';W.reset();W.setVehicle(opt.ship);Object.assign(g,{leanX:0,leanZ:0,side:0,ship:opt.ship,flip:0,roll:0,stage:'',lit:3,space:false,hi:0,rush:0,heat:0,ring:false,dead:null,white:0,t:0,pos:{x:0,y:ARM_Y+1,z:0},vel:{x:0,y:0,z:0},tilt:{x:0,z:0},arm:0,thr:0,aim:false,vent:true,tum:null,wind:{x:5,z:-1},u:{x:0,z:0}});paused=false;slow=1;
   const m=sel<5?MISSIONS[sel]:free;W.setSky(m.time,m.wx);W.camera(0,g,true);$('hud').hidden=$('end').hidden=$('stop').hidden=true;$('menu').hidden=false;list()}
 function list(){$('list').innerHTML=[...MISSIONS,{n:'自由試飛',d:'自己設定風和天氣'}].map((m,i)=>`<button data-i="${i}" aria-pressed="${i===sel}"><b>${t(m.n)}</b><small>${t(m.d)}</small><em>${best[bkey().slice(0,-1)+i]?t('{0} 分',+best[bkey().slice(0,-1)+i]):''}</em></button>`).join('');$('free').hidden=sel!==5;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===opt[b.dataset.o]));$('mdesc').textContent=t(opt.ship?'橫著落下，點火翻正後夾住。':'從太空返航，直立降落夾住。')+t(opt.real?'慣性重，偶有引擎熄火。':'反應快，適合上手。')}
-$('lang').onclick=()=>{lang=lang==='en'?'zh':'en';opt.lang=lang;save.set('opt',opt);applyLang();list();freeOut();muteT();$('voice').textContent=t(voice.on?'聲控：開':'聲控：關');if(voice.msg)vmsg(voice.msg)};
+$('lang').onclick=$('lang2').onclick=()=>{lang=lang==='en'?'zh':'en';opt.lang=lang;save.set('opt',opt);applyLang();list();freeOut();muteT();$('voice').textContent=t(voice.on?'聲控：開':'聲控：關');if(voice.msg)vmsg(voice.msg)};
 $('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;opt[b.dataset.o]=+b.dataset.v;save.set('opt',opt);if(b.dataset.o==='ship')W?.setVehicle(opt.ship);list()};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.i;save.set('sel',sel);const m=sel<5?MISSIONS[sel]:free;W&&W.setSky(m.time,m.wx);list();$('list').children[sel].focus({preventScroll:true})};
 const fmap={fw:'wind',fd:'from',fg:'gust',fs:'wx',ft:'time',fe:'eng'};
@@ -129,7 +133,7 @@ function clampArms(){if(g.mode!=='fly'||g.out)return;if(g.stage==='fall')return 
 function lose(title,why){if(g.res)return;g.res={title,why};}
 function crashFall(title,why){ // 失去支撐，墜落
   lose(title,why);g.out=true;g.thr=0;g.aim=false;g.tum={x:0,z:0};g.tumV={x:rnd(-.25,.25)+g.tilt.z,z:rnd(-.2,.2)-g.tilt.x};if(!calm)slow=.6;say(title,1.6)}
-function explode(big=true){const p={x:g.pos.x,y:Math.max(8,g.pos.y-LEN*.7),z:g.pos.z};const v=W.rocket.position.clone().set(p.x,p.y,p.z);
+function explode(big=true){rumble(900,1);const p={x:g.pos.x,y:Math.max(8,g.pos.y-LEN*.7),z:g.pos.z};const v=W.rocket.position.clone().set(p.x,p.y,p.z);
   W.rocket.visible=false;W.boom(v,1.15);W.shatter(W.rocket.position,0);if(p.y<45){W.scorch.position.set(p.x,.4,p.z);W.scorch.visible=true;for(let i=0;i<4;i++)W.burn(p.x+rnd(-22,22),1,p.z+rnd(-18,18),rnd(.6,1.3));if(Math.hypot(p.x,p.z)<24)W.knockMount()}
   W.hit(1.25);bang(1);g.mode='lost';g.t=0;g.thr=0;g.aim=false;g.tum=null;slow=calm?1:.35;if(!calm){$('flash').style.opacity=.55}$('hud').hidden=true;endSoon(false)}
 const gapAt=z=>GAP+(z-PIV)*Math.tan(g.arm);
@@ -149,8 +153,8 @@ function step(dt){g.t+=dt;const p=g.pos,v=g.vel;
     const near=Math.hypot(p.x,p.z)<13;if(p.y-LEN*Math.cos(g.tum.x)*Math.cos(g.tum.z)<(near?18:0))explode();return}
   // 輸入
   let ux=pad.x+(keys.has('ArrowRight')||keys.has('KeyD')?1:0)-(keys.has('ArrowLeft')||keys.has('KeyA')?1:0),uz=pad.z+(keys.has('ArrowDown')||keys.has('KeyS')?1:0)-(keys.has('ArrowUp')||keys.has('KeyW')?1:0),br=brakeP||keys.has('ShiftLeft')||keys.has('ShiftRight');
-  try{const q=[...navigator.getGamepads?.()??[]].find(Boolean);if(q){const d=x=>Math.abs(x)>.2?x:0,b=i=>q.buttons[i]?.pressed;ux+=d(q.axes[0]||0)+(b(15)?1:0)-(b(14)?1:0);uz+=d(q.axes[1]||0)+(b(13)?1:0)-(b(12)?1:0);br=br||b(1)||b(7);if(b(0)&&!g.gp)clampArms();g.gp=b(0)}}catch{}
-  [ux,uz]=toWorld(ux,uz);let fire=fireP||keys.has('Space')||!!g.gp;if(g.bot)[ux,uz,br,fire]=g.bot(g);
+  ux+=gp.x;uz+=gp.z;br=br||gp.br;
+  [ux,uz]=toWorld(ux,uz);let fire=fireP||keys.has('Space')||gp.fire;if(g.bot)[ux,uz,br,fire]=g.bot(g);
   ux=clamp(ux,-1,1);uz=clamp(uz,-1,1);
   if(g.stage==='entry')return entry(dt,ux,uz);if(g.stage==='boost')return boost(dt,ux,uz,fire);if(g.stage==='glide')return glide(dt,ux,uz);
   if(g.fuel<=0)ux=uz=br=0;const R_=g.real,falling=g.stage==='fall',lit=!falling||g.ign!=null;if(falling)br=0;
@@ -213,7 +217,7 @@ function glide(dt,ux,uz){const R_=g.real,q=clamp(g.t/GT,0,1),den=.3+.7*q,m=g.m;g
   g.hi=(g.ship?.58:1)*(1-smooth(0,.95,q));g.heat=g.ship?Math.max(0,g.heat-dt*.35):smooth(.05,.25,q)*(1-smooth(.55,.85,q));g.rush=lerp(60,240,q);g.white=smooth(.93,1,q);place();
   const e=Math.hypot(g.off.x,g.off.z);g.good=e<120;
   if(q>=1){if(e>450)divert('偏離航道',t('滑翔結束時離塔架還有 {0} 公尺，超出修正範圍，改降海面。',Math.round(e)));else{const s=.45;enterFall(g.off.x*s,g.off.z*s)}}}
-function win(ti){g.mode='won';g.t=0;g.wasDead=!!g.dead;g.vent=true;g.aim=false;clank();W.hit(.45);W.puffAt(-5,ARM_Y,g.pos.z);W.puffAt(5,ARM_Y,g.pos.z);[523,659,784,1047].forEach((f,i)=>tone(f,.9,.12,'triangle',.5+i*.13));say('夾住了！',2);
+function win(ti){g.mode='won';g.t=0;g.wasDead=!!g.dead;g.vent=true;g.aim=false;rumble(260,.7);clank();W.hit(.45);W.puffAt(-5,ARM_Y,g.pos.z);W.puffAt(5,ARM_Y,g.pos.z);[523,659,784,1047].forEach((f,i)=>tone(f,.9,.12,'triangle',.5+i*.13));say('夾住了！',2);
   const d=Math.hypot(g.err.x,g.err.z),c=g.closeAt,parts=[['定位',30*clamp(1-(d-1)/10,0,1),30,d.toFixed(1)+' m'],['時機',30*clamp(1-Math.max(0,c-(g.ship?(g.real?44:20):g.real?38:18))/36,.1,1),30,t('高 {0} m',Math.round(c))],['姿態',20*clamp(1-ti/8,0,1),20,ti.toFixed(1)+'°'],['推進劑',20*clamp(g.fuel/45,0,1),20,t('剩 {0}%',Math.round(g.fuel))]];
   if(g.full){for(const q of parts){q[1]*=.8;q[2]*=.8}const i=g.ign??36;parts.unshift([g.ship?'再入':'返航',10*clamp(1-(g.aErr-.3)/2.5,0,1),10,t('差 {0} km',g.aErr.toFixed(1))],['點火',10*clamp(i<34?1-(34-i)/14:1-Math.max(0,i-44)/18,0,1),10,t(i<27?'偏早':i>46?'偏晚':'準時')])}
   g.score=clamp(Math.round(parts.reduce((s,q)=>s+q[1],0)-g.scrape*15+(g.wasDead?10:0)),10,100);g.parts=parts;if(!g.cpRun&&!(best[bkey()]>=g.score)){best[bkey()]=g.score;save.set('best',best)}endSoon(true,5200)}
@@ -228,6 +232,28 @@ $('pause').onclick=()=>setPause(true);$('resume').onclick=()=>setPause(false);do
 const muteT=()=>$('mute').textContent=t(muted?'開聲音':'靜音');muteT();$('mute').onclick=()=>{muted=!muted;save.set('mute',muted);muteT()};
 $('cam').onclick=nextView;
 
+// ---------- 說明頁 ----------
+const guide=v=>{$('guide').hidden=!v;if(v){$('guide').scrollTop=0;$('gok').focus({preventScroll:true})}else save.set('seen',1)};
+$('help').onclick=$('help2').onclick=()=>guide(true);$('gok').onclick=()=>guide(false);
+if(!save.get('seen',0))guide(true);
+addEventListener('keydown',e=>{if(!$('guide').hidden&&e.code==='Escape'){guide(false);e.stopImmediatePropagation()}},true);
+// ---------- 遊戲手把（標準配置：A 確認、B 減速／返回、Y 視角、Start 暫停） ----------
+const gp={x:0,z:0,br:false,fire:false,was:[],on:false,shown:false};
+const pads=()=>{try{return navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):null}catch{return null}};
+$('gpad').hidden=!pads();
+function pollPad(){const q=pads()?.find(p=>p.connected!==false&&p.buttons.length>3);if(!q){if(gp.on){gp.on=false;gp.x=gp.z=0;gp.br=gp.fire=false;if(g.mode==='fly'&&!paused)setPause(true)}return}
+  gp.on=true;if(!gp.shown&&!$('hud').hidden){gp.shown=true;say('已連接遊戲手把',1.4)}
+  const d=v=>{const a=Math.abs(v||0);return a<.16?0:Math.sign(v)*Math.min(1,(a-.16)/.74)},b=i=>!!(q.buttons[i]&&(q.buttons[i].pressed||q.buttons[i].value>.4)),now=Array.from({length:16},(_,i)=>b(i)),hit=i=>now[i]&&!gp.was[i],
+    sx=d(q.axes[0]),sy=d(q.axes[1]);now[16]=sy<-.6;now[17]=sy>.6;now[18]=Math.abs(sx)>.6;
+  const live=g.mode==='fly'&&!paused&&$('guide').hidden;gp.x=live?clamp(sx+now[15]-now[14],-1,1):0;gp.z=live?clamp(sy+now[13]-now[12],-1,1):0;gp.br=live&&(now[1]||now[7]);gp.fire=live&&now[0]&&gp.armed;
+  if(!now[0])gp.armed=true; // 用 A 開始後要先放開，才算點火
+  if(!$('guide').hidden){if(hit(0)||hit(1))guide(false)}
+  else if(live){if(hit(0)&&gp.armed)clampArms();if(hit(3))nextView();if(hit(9))setPause(true)}
+  else if(paused){if(hit(0)||hit(9)){gp.armed=false;setPause(false)}else if(hit(1))menu()}
+  else if(g.mode==='menu'){const mv=(hit(13)||hit(17)?1:0)-(hit(12)||hit(16)?1:0);if(mv)$('list').children[(sel+mv+6)%6].click();if(hit(2))$('opts').querySelector(`[data-o=ship][data-v="${1-opt.ship}"]`).click();if(hit(0)||hit(9)){gp.armed=false;start()}}
+  else if(!$('end').hidden){if(hit(0)){gp.armed=false;start()}else if(hit(2)&&!$('cpb').hidden){gp.armed=false;start('cp')}else if(hit(3)&&!$('next').hidden){gp.armed=false;$('next').click()}else if(hit(1))menu()}
+  gp.was=now;gp.q=q}
+const rumble=(ms,k)=>{try{gp.on&&gp.q.vibrationActuator?.playEffect('dual-rumble',{duration:ms,strongMagnitude:k,weakMagnitude:k*.7})?.catch?.(()=>{})}catch{}};
 // ---------- 操作 ----------
 addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(g.mode==='fly'){if(/^(Arrow|Space)/.test(e.code))e.preventDefault();if(e.repeat)return;keys.add(e.code);if(paused){if(e.code==='KeyP'||e.code==='Escape')setPause(false);return}if(e.code==='Space')clampArms();if(e.code==='KeyC')nextView();if(e.code==='KeyP'||e.code==='Escape')setPause(true)}});
 addEventListener('keyup',e=>{keys.delete(e.code);if(g.mode==='fly'&&!paused&&e.code==='Space')e.preventDefault()});addEventListener('blur',()=>keys.clear());
@@ -266,7 +292,7 @@ function hud(){const live=g.mode==='fly';for(const k of['pad','acts','gauge','ke
 
 // ---------- 主迴圈 ----------
 let last=0,acc=0,slowN=0,fN=0;
-function tick(dt){if(!paused){const d=dt*slow;acc+=d;while(acc>=1/120){step(1/120);acc-=1/120}
+function tick(dt){pollPad();if(!paused){const d=dt*slow;acc+=d;while(acc>=1/120){step(1/120);acc-=1/120}
     if(!g.space)g.good=Math.abs(g.pos.x)<3.5&&Math.abs(g.pos.z)<9;if(slow<1&&(g.mode==='lost'||g.out))slow=Math.min(1,slow+dt*.32);
     W.update(d,g);if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on')}
   const f=$('flash');if(+f.style.opacity>0)f.style.opacity=Math.max(0,f.style.opacity-dt*1.4);
